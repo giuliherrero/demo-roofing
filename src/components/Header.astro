@@ -1,0 +1,83 @@
+---
+import { site } from '~/data/site-config';
+import Icon from './Icon.astro';
+const { phoneDisplay, phoneHref } = site.contact;
+---
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 text-white transition-colors duration-300">
+  <div class="mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between gap-6 px-5 md:px-10">
+    <a href="#top" class="flex items-center gap-3" aria-label={`${site.company.name} — home`}>
+      <!-- [PLACEHOLDER] Replace this SVG mark with the client logo -->
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#fff"/><path d="M4 18 16 7l12 11" fill="none" stroke="#0e2240" stroke-width="3"/><path d="M9 20h14v6H9z" fill="#0e2240"/></svg>
+      <span class="font-heading text-2xl font-bold leading-none tracking-wide uppercase">{site.company.name}</span>
+    </a>
+
+    <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary">
+      {site.nav.map((n) => (
+        <a href={n.href} class="nav-link relative py-2 text-[0.95rem] font-medium text-white/85 transition-colors hover:text-white">{n.label}</a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <a href={`tel:${phoneHref}`} class="hidden items-center gap-2 font-heading text-xl font-semibold tracking-wide xl:flex">
+        <Icon name="phone" size={18} />{phoneDisplay}
+      </a>
+      <a href="#contact" class="btn btn-light hidden !min-h-11 !px-5 !text-base sm:inline-flex">{site.cta.primary}</a>
+      <button id="menu-btn" type="button" class="grid h-11 w-11 place-items-center lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <Icon name="menu" size={26} />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="fixed inset-0 top-0 z-[60] hidden flex-col bg-ink px-6 pt-5 pb-8 text-white" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="flex items-center justify-between">
+      <span class="font-heading text-2xl font-bold tracking-wide uppercase">{site.company.name}</span>
+      <button id="menu-close" type="button" class="grid h-11 w-11 place-items-center" aria-label="Close menu"><Icon name="x" size={26} /></button>
+    </div>
+    <nav class="mt-10 flex flex-col" aria-label="Mobile">
+      {site.nav.map((n) => (
+        <a href={n.href} class="mobile-link border-b border-white/15 py-4 font-heading text-4xl font-semibold">{n.label}</a>
+      ))}
+    </nav>
+    <div class="mt-auto grid gap-3">
+      <a href={`tel:${phoneHref}`} class="btn btn-ghost"><Icon name="phone" size={18} />{site.cta.call} · {phoneDisplay}</a>
+      <a href="#contact" class="btn btn-light mobile-link">{site.cta.primary}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  #site-header.is-solid { background: rgb(21 24 29 / .94); backdrop-filter: blur(8px); box-shadow: 0 1px 0 rgb(255 255 255 / .08); }
+  .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
+  #mobile-menu.is-open { display: flex; }
+</style>
+
+<script>
+  const header = document.getElementById('site-header')!;
+  const menu = document.getElementById('mobile-menu')!;
+  const btn = document.getElementById('menu-btn')!;
+  const onScroll = () => header.classList.toggle('is-solid', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setMenu = (open: boolean) => {
+    menu.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) (document.getElementById('menu-close') as HTMLElement).focus();
+    else btn.focus();
+  };
+  btn.addEventListener('click', () => setMenu(true));
+  document.getElementById('menu-close')!.addEventListener('click', () => setMenu(false));
+  menu.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', () => { menu.classList.remove('is-open'); document.body.style.overflow = ''; btn.setAttribute('aria-expanded', 'false'); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) setMenu(false); });
+
+  // Active nav state
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav-link')];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((l) => { const t = document.querySelector(l.getAttribute('href')!); if (t) io.observe(t); });
+</script>

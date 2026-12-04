@@ -1,0 +1,88 @@
+---
+import { site } from '~/data/site-config';
+import Icon from './Icon.astro';
+const c = site.contact;
+const cs = site.contactSection;
+const field = 'mt-1 h-12 w-full border border-mist bg-white px-3 outline-none transition-colors focus:border-navy aria-[invalid=true]:border-red-700';
+---
+<section id="contact" class="px-5 py-24 md:px-10 md:py-36">
+  <div class="mx-auto grid max-w-[90rem] gap-14 lg:grid-cols-12 lg:gap-20">
+    <div class="lg:col-span-5">
+      <h2 class="text-5xl font-bold uppercase md:text-7xl">{cs.title}</h2>
+      <p class="mt-6 max-w-md text-lg text-slate">{cs.text}</p>
+      <ul class="mt-10 space-y-6">
+        <li class="flex gap-4"><Icon name="phone" class="mt-1 text-navy" /><div><span class="block text-sm text-slate">Phone</span><a class="font-heading text-3xl font-semibold" href={`tel:${c.phoneHref}`}>{c.phoneDisplay}</a></div></li>
+        <li class="flex gap-4"><Icon name="mail" class="mt-1 text-navy" /><div><span class="block text-sm text-slate">Email</span><a href={`mailto:${c.email}`} class="underline-offset-4 hover:underline">{c.email}</a></div></li>
+        <li class="flex gap-4"><Icon name="map-pin" class="mt-1 text-navy" /><div><span class="block text-sm text-slate">Service area</span><span>{c.serviceAreaSummary}</span>{c.address && <span class="block text-slate">{c.address}</span>}</div></li>
+        <li class="flex gap-4"><Icon name="clock" class="mt-1 text-navy" /><div><span class="block text-sm text-slate">Business hours</span>{c.hours.map((h) => <span class="block">{h.days}: {h.time}</span>)}</div></li>
+      </ul>
+    </div>
+
+    <div class="lg:col-span-7">
+      <form id="lead-form" novalidate class="bg-white p-6 shadow-[0_1px_0_rgb(0_0_0/.06)] md:p-10" data-endpoint={site.form.endpoint} data-demo={site.form.demoNotice} data-error={site.form.errorText}>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div><label for="f-name" class="text-sm font-medium">Full name</label><input id="f-name" name="name" required autocomplete="name" class={field} /><p class="err mt-1 hidden text-sm text-red-700"></p></div>
+          <div><label for="f-phone" class="text-sm font-medium">Phone number</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" class={field} /><p class="err mt-1 hidden text-sm text-red-700"></p></div>
+          <div><label for="f-email" class="text-sm font-medium">Email address</label><input id="f-email" name="email" type="email" required autocomplete="email" class={field} /><p class="err mt-1 hidden text-sm text-red-700"></p></div>
+          <div><label for="f-zip" class="text-sm font-medium">Property address or ZIP code</label><input id="f-zip" name="zip" required autocomplete="postal-code" class={field} /><p class="err mt-1 hidden text-sm text-red-700"></p></div>
+          <div class="sm:col-span-2"><label for="f-service" class="text-sm font-medium">Roofing service needed</label>
+            <select id="f-service" name="service" class={field}>{site.form.services.map((s) => <option>{s}</option>)}</select></div>
+          <div class="sm:col-span-2"><label for="f-msg" class="text-sm font-medium">Brief project description</label><textarea id="f-msg" name="message" rows="4" class={field + ' !h-auto py-3'}></textarea></div>
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        </div>
+        <button type="submit" class="btn btn-primary mt-7 w-full sm:w-auto"><span class="label">{site.cta.primary}</span></button>
+        <p class="mt-4 text-sm text-slate">{cs.privacy}</p>
+        <p id="form-status" role="status" aria-live="polite" class="mt-4 hidden border-l-4 p-4"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ success: { title: site.form.successTitle, text: site.form.successText } }}>
+  const form = document.getElementById('lead-form');
+  const status = document.getElementById('form-status');
+  const show = (msg, kind) => {
+    status.textContent = msg;
+    status.className = 'mt-4 border-l-4 p-4 ' + (kind === 'ok' ? 'border-navy bg-navy/5' : kind === 'warn' ? 'border-amber-600 bg-amber-50' : 'border-red-700 bg-red-50');
+  };
+  const msgs = { name: 'Please enter your name.', phone: 'Please enter a phone number we can reach you at.', email: 'Please enter a valid email address.', zip: 'Please enter a ZIP code or address.' };
+  function validate() {
+    let ok = true, first = null;
+    for (const k of Object.keys(msgs)) {
+      const el = form.elements.namedItem(k);
+      const err = el.parentElement.querySelector('.err');
+      let bad = !el.value.trim();
+      if (!bad && k === 'email') bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value);
+      if (!bad && k === 'phone') bad = el.value.replace(/\D/g, '').length < 10;
+      el.setAttribute('aria-invalid', String(bad));
+      err.textContent = bad ? msgs[k] : '';
+      err.classList.toggle('hidden', !bad);
+      if (bad) { ok = false; first = first || el; }
+    }
+    if (first) first.focus();
+    return ok;
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (form.elements.namedItem('_gotcha').value) return;
+    if (!validate()) return;
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) { show(form.dataset.demo, 'warn'); return; }
+    const btn = form.querySelector('button[type=submit]');
+    const label = btn.querySelector('.label');
+    const prev = label.textContent;
+    btn.disabled = true; label.textContent = 'Sending…';
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      delete data._gotcha;
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      show(success.title + '. ' + success.text, 'ok');
+    } catch (_) {
+      show(form.dataset.error, 'err');
+    } finally {
+      btn.disabled = false; label.textContent = prev;
+    }
+  });
+</script>

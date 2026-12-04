@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+/* ===== BRAND TOKENS — edit here to re-skin for a client ===== */
+@theme {
+  --color-navy: #1b3a6b;       /* the single accent */
+  --color-navy-deep: #0e2240;
+  --color-navy-soft: #a9c2e6;  /* accent tint for dark backgrounds */
+  --color-ink: #15181d;        /* charcoal */
+  --color-charcoal: #1f242b;
+  --color-paper: #f5f6f7;      /* off-white */
+  --color-mist: #e3e6ea;
+  --color-slate: #5b6470;      /* body gray on light */
+
+  --font-heading: var(--font-display), 'Arial Narrow', sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-paper); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -0.005em; line-height: 0.98; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-navy-soft); outline-offset: 3px; }
+  section { position: relative; }
+}
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; padding: 0 1.75rem;
+  font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase;
+  border-radius: 2px; transition: background-color .2s, color .2s, transform .2s, border-color .2s; cursor: pointer; text-align: center; }
+.btn svg { transition: transform .25s; }
+.btn:hover svg.arrow { transform: translateX(4px); }
+.btn-primary { background: var(--color-navy); color: #fff; border: 2px solid var(--color-navy); }
+.btn-primary:hover { background: var(--color-navy-deep); border-color: var(--color-navy-deep); }
+.btn-light { background: #fff; color: var(--color-navy-deep); border: 2px solid #fff; }
+.btn-light:hover { background: var(--color-navy-soft); border-color: var(--color-navy-soft); }
+.btn-ghost { background: transparent; color: #fff; border: 2px solid rgb(255 255 255 / .55); }
+.btn-ghost:hover { border-color: #fff; background: rgb(255 255 255 / .08); }
+.btn-outline { background: transparent; color: var(--color-navy-deep); border: 2px solid var(--color-navy-deep); }
+.btn-outline:hover { background: var(--color-navy-deep); color: #fff; }
+
+/* Standing-seam motif: thin vertical ridges, used as a quiet texture on dark sections */
+.seam { background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / .045) 0 1px, transparent 1px 64px); }
+
+/* Roof-pitch edge between sections */
+.pitch-bottom { clip-path: polygon(0 0, 100% 0, 100% calc(100% - clamp(24px, 4vw, 64px)), 0 100%); }
+
+/* Hero load sequence (the one orchestrated moment) */
+@keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+@keyframes settle { from { transform: scale(1.06); } to { transform: scale(1); } }
+.hero-line { display: block; overflow: hidden; }
+.hero-line > span { display: block; animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+.hero-line:nth-child(2) > span { animation-delay: .12s; }
+.hero-fade { animation: rise .8s .35s cubic-bezier(.2,.7,.2,1) both; }
+.hero-card { animation: rise .8s .55s cubic-bezier(.2,.7,.2,1) both; }
+.hero-img { animation: settle 2.4s cubic-bezier(.2,.7,.2,1) both; }
+
+/* Scroll reveal (light) */
+[data-reveal] { opacity: 0; transform: translateY(1rem); transition: opacity .7s ease, transform .7s ease; transition-delay: var(--d, 0ms); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+.no-js [data-reveal] { opacity: 1; transform: none; }
+
+/* FAQ accordion */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-icon { transform: rotate(45deg); }
+.faq-icon { transition: transform .25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
+  [data-reveal] { opacity: 1; transform: none; }
+}

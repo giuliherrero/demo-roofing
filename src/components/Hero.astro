@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '~/data/site-config';
+import Icon from './Icon.astro';
+const h = site.hero;
+---
+<section id="top" class="pitch-bottom relative isolate flex min-h-[100svh] items-end overflow-hidden bg-ink text-white">
+  <Image src={h.image.src} alt={h.image.alt} widths={[768, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" decoding="async"
+    class:list={['hero-img absolute inset-0 -z-20 h-full w-full object-cover', h.image.position]} />
+  <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink/90 via-ink/55 to-ink/10"></div>
+  <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink/70 via-transparent to-ink/40"></div>
+
+  <div class="mx-auto grid w-full max-w-[90rem] gap-10 px-5 pb-28 pt-36 md:px-10 md:pb-36 lg:grid-cols-[1fr_24rem] lg:items-end">
+    <div>
+      <h1 class="text-[clamp(3.4rem,10.5vw,9.5rem)] font-bold uppercase">
+        {h.lines.map((l) => <span class="hero-line"><span>{l}</span></span>)}
+      </h1>
+      <p class="hero-fade mt-6 max-w-xl text-lg leading-relaxed text-white/85 md:text-xl">{h.description}</p>
+      <div class="hero-fade mt-9 flex flex-wrap gap-3">
+        <a href="#contact" class="btn btn-light">{site.cta.primary}<Icon name="arrow-right" size={20} /></a>
+        <a href={`tel:${site.contact.phoneHref}`} class="btn btn-ghost"><Icon name="phone" size={18} />{site.cta.call}</a>
+      </div>
+    </div>
+
+    <form id="quick-estimate" class="hero-card hidden bg-white p-6 text-ink lg:block" aria-label="Quick estimate">
+      <p class="font-heading text-3xl font-bold uppercase leading-none">{h.quickCard.title}</p>
+      <label class="mt-5 block text-sm font-medium" for="qe-zip">ZIP code</label>
+      <input id="qe-zip" inputmode="numeric" autocomplete="postal-code" maxlength="10" class="mt-1 h-12 w-full border border-mist bg-paper px-3 outline-none focus:border-navy" />
+      <label class="mt-4 block text-sm font-medium" for="qe-service">Service needed</label>
+      <select id="qe-service" class="mt-1 h-12 w-full border border-mist bg-paper px-3 outline-none focus:border-navy">
+        {site.form.services.map((s) => <option>{s}</option>)}
+      </select>
+      <button type="submit" class="btn btn-primary mt-5 w-full">{h.quickCard.button}</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.getElementById('quick-estimate')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const zip = (document.getElementById('qe-zip') as HTMLInputElement).value;
+    const svc = (document.getElementById('qe-service') as HTMLSelectElement).value;
+    const f = document.getElementById('lead-form') as HTMLFormElement | null;
+    if (f) {
+      (f.elements.namedItem('zip') as HTMLInputElement).value = zip;
+      const s = f.elements.namedItem('service') as HTMLSelectElement;
+      if ([...s.options].some((o) => o.value === svc)) s.value = svc;
+    }
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => (f?.elements.namedItem('name') as HTMLInputElement)?.focus({ preventScroll: true }), 600);
+  });
+</script>

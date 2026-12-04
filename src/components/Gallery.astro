@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '~/data/site-config';
+import Icon from './Icon.astro';
+const g = site.gallery;
+const span: Record<string, string> = {
+  lg: 'md:col-span-7 md:row-span-2',
+  md: 'md:col-span-5',
+  sm: 'md:col-span-6',
+};
+---
+<section id="projects" class="px-5 py-24 md:px-10 md:py-36">
+  <div class="mx-auto max-w-[90rem]">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 class="text-5xl font-bold uppercase md:text-7xl">{g.title}</h2>
+      <p class="max-w-md text-slate">{g.intro}</p>
+    </div>
+    <div class="mt-14 grid gap-4 md:grid-cols-12 md:grid-rows-[repeat(3,minmax(0,18rem))]">
+      {g.items.map((it, i) => (
+        <figure class:list={['group relative aspect-[4/3] overflow-hidden bg-ink md:aspect-auto', span[it.size]]} data-reveal style={`--d:${i * 60}ms`}>
+          <Image src={it.image.src} alt={it.image.alt} widths={[480, 800, 1200]} sizes={it.size === 'lg' ? '(min-width:768px) 58vw, 100vw' : '(min-width:768px) 45vw, 100vw'} loading="lazy"
+            class:list={['h-full w-full object-cover transition-transform duration-700 group-hover:scale-105', it.image.position]} />
+          <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent p-5 pt-16 text-white">
+            <span class="text-sm text-navy-soft">{it.category}</span>
+            <span class="block font-heading text-2xl font-semibold uppercase">{it.title}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="mt-12"><a href={g.cta.href} class="btn btn-primary">{g.cta.label}<Icon name="arrow-right" size={20} /></a></div>
+  </div>
+</section>

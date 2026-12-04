@@ -1,0 +1,15 @@
+---
+import { site } from '~/data/site-config';
+import Icon from './Icon.astro';
+const f = site.finalCta;
+---
+<section class="seam relative overflow-hidden bg-navy-deep px-5 py-28 text-white md:px-10 md:py-40">
+  <div class="mx-auto max-w-[90rem]">
+    <h2 class="max-w-5xl text-[clamp(3.5rem,9vw,8rem)] font-bold uppercase">{f.title}</h2>
+    <p class="mt-6 max-w-lg text-xl text-white/80">{f.text}</p>
+    <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+      <a href="#contact" class="btn btn-light">{site.cta.final}<Icon name="arrow-right" size={20} /></a>
+      <a href={`tel:${site.contact.phoneHref}`} class="flex items-center gap-3 font-heading text-4xl font-bold tracking-wide"><Icon name="phone" size={28} />{site.contact.phoneDisplay}</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+---
+import { site } from '~/data/site-config';
+import Icon from './Icon.astro';
+const f = site.faqs;
+---
+<section id="faq" class="bg-white px-5 py-24 md:px-10 md:py-36">
+  <div class="mx-auto grid max-w-[90rem] gap-14 lg:grid-cols-12">
+    <h2 class="text-5xl font-bold uppercase md:text-7xl lg:col-span-4">{f.title}</h2>
+    <div class="border-t border-ink/15 lg:col-span-8">
+      {f.items.map((it) => (
+        <details class="group border-b border-ink/15">
+          <summary class="flex cursor-pointer items-center justify-between gap-6 py-6 font-heading text-2xl font-semibold md:text-3xl">
+            {it.q}<Icon name="plus" size={26} class="faq-icon shrink-0 text-navy" />
+          </summary>
+          <p class="max-w-2xl pb-7 text-slate">{it.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

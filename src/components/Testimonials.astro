@@ -1,0 +1,18 @@
+---
+import { site } from '~/data/site-config';
+const t = site.testimonials;
+---
+<section class="px-5 py-24 md:px-10 md:py-36">
+  <div class="mx-auto max-w-[90rem]">
+    <h2 class="text-5xl font-bold uppercase md:text-7xl">{t.title}</h2>
+    <div class="mt-14 grid gap-10 md:grid-cols-3">
+      {t.items.map((it, i) => (
+        <figure class:list={['border-l-4 border-navy pl-6', i === 1 && 'md:mt-14', i === 2 && 'md:mt-28']} data-reveal style={`--d:${i * 100}ms`}>
+          {t.showPlaceholderBadge && <p class="mb-3 inline-block bg-navy-deep px-2 py-1 text-xs font-semibold text-white">Placeholder — replace before publishing</p>}
+          <blockquote class="text-xl leading-relaxed">“{it.quote}”</blockquote>
+          <figcaption class="mt-5"><span class="block font-semibold">{it.name}</span><span class="text-sm text-slate">{it.detail}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

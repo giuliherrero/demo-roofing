@@ -1,0 +1,42 @@
+---
+import Layout from '~/layouts/Layout.astro';
+import Header from '~/components/Header.astro';
+import Hero from '~/components/Hero.astro';
+import TrustBar from '~/components/TrustBar.astro';
+import About from '~/components/About.astro';
+import Services from '~/components/Services.astro';
+import WhyUs from '~/components/WhyUs.astro';
+import Gallery from '~/components/Gallery.astro';
+import Process from '~/components/Process.astro';
+import Testimonials from '~/components/Testimonials.astro';
+import FAQ from '~/components/FAQ.astro';
+import FinalCTA from '~/components/FinalCTA.astro';
+import Contact from '~/components/Contact.astro';
+import Footer from '~/components/Footer.astro';
+import MobileBar from '~/components/MobileBar.astro';
+---
+<Layout>
+  <Header />
+  <main id="main">
+    <Hero />
+    <TrustBar />
+    <About />
+    <Services />
+    <WhyUs />
+    <Gallery />
+    <Process />
+    <Testimonials />
+    <FAQ />
+    <FinalCTA />
+    <Contact />
+  </main>
+  <Footer />
+  <MobileBar />
+  <script>
+    const els = document.querySelectorAll('[data-reveal]');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+      els.forEach((el) => io.observe(el));
+    } else els.forEach((el) => el.classList.add('is-in'));
+  </script>
+</Layout>

@@ -1,0 +1,53 @@
+---
+import '~/styles/global.css';
+import { Font, getImage } from 'astro:assets';
+import { site } from '~/data/site-config';
+
+const { title = site.seo.title, description = site.seo.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = await getImage({ src: site.seo.ogImage, width: 1200, height: 630, format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site).href;
+const c = site.contact;
+
+const schema = site.seo.schema.enabled
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'RoofingContractor',
+      name: site.company.legalName || site.company.name,
+      url: Astro.site?.href,
+      image: ogUrl,
+      telephone: c.phoneHref,
+      email: c.email,
+      ...(c.address && { address: { '@type': 'PostalAddress', streetAddress: c.address } }),
+      areaServed: c.serviceAreas,
+      ...(site.seo.schema.priceRange && { priceRange: site.seo.schema.priceRange }),
+    }
+  : null;
+---
+<!doctype html>
+<html lang="en-US" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0e2240" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.company.name} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-inter" />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+    <slot />
+  </body>
+</html>
